@@ -1,0 +1,71 @@
+<div class="app-shell">
+  <app-sidebar />
+  <div class="app-main">
+    <app-navbar />
+    <div class="page-content create-game-page">
+
+      <div class="form-page-header fade-in">
+        <button class="btn btn-secondary btn-sm" routerLink="/home"><i class='bx bx-left-arrow-alt'></i> Volver</button>
+        <h1 class="page-title"><i class='bx bxs-game'></i> Agregar Nuevo Juego</h1>
+      </div>
+
+      <div class="form-card card glassmorphism fade-in">
+        <form [formGroup]="form" (ngSubmit)="onSubmit()" class="game-form">
+          
+          <div class="form-grid">
+            <!-- Left: Info -->
+            <div class="form-main">
+              <div class="form-group">
+                <label for="game-name">NOMBRE DEL JUEGO *</label>
+                <input id="game-name" type="text" class="form-control" 
+                       formControlName="name" placeholder="Ej. Cyberpunk 2077">
+              </div>
+
+              <div class="form-group">
+                <label for="game-genre">GÉNERO</label>
+                <input id="game-genre" type="text" class="form-control" 
+                       formControlName="genre" placeholder="Ej. RPG, Acción">
+              </div>
+
+              <div class="form-group">
+                <label for="game-desc">DESCRIPCIÓN</label>
+                <textarea id="game-desc" class="form-control" formControlName="description" 
+                          rows="4" placeholder="Breve descripción del juego..."></textarea>
+              </div>
+            </div>
+
+            <!-- Right: Image -->
+            <div class="form-side">
+              <label>PORTADA DEL JUEGO</label>
+              <div class="cover-upload-area">
+                @if (coverBase64()) {
+                  <img [src]="coverBase64()" class="cover-preview" alt="preview">
+                  <button type="button" class="remove-cover" (click)="coverBase64.set(null)"><i class='bx bx-trash'></i></button>
+                } @else {
+                  <div class="upload-placeholder">
+                    <i class='bx bx-cloud-upload'></i>
+                    <p>Sube la portada</p>
+                  </div>
+                }
+                <input type="file" (change)="onImageSelected($event)" accept="image/*" hidden #fileInput>
+                <button type="button" class="btn btn-secondary btn-full btn-sm" (click)="fileInput.click()">
+                  Seleccionar archivo
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" class="btn btn-secondary" routerLink="/home">Cancelar</button>
+            <button type="submit" class="btn btn-primary" [disabled]="form.invalid || loading()">
+              @if (loading()) { <i class='bx bx-loader-alt bx-spin'></i> }
+              @else { <i class='bx bxs-plus-circle'></i> Registrar Juego }
+            </button>
+          </div>
+
+        </form>
+      </div>
+
+    </div>
+  </div>
+</div>

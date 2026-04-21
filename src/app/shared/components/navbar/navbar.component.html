@@ -1,0 +1,42 @@
+<nav class="navbar glassmorphism">
+  <div class="navbar-left">
+    <button class="toggle-btn" (click)="sidebar.toggle()" id="sidebar-toggle">
+      <i class='bx bx-menu-alt-left'></i>
+    </button>
+    <!-- Logo -->
+    <a routerLink="/home" class="navbar-logo">
+      <span class="logo-icon"><i class='bx bxs-zap' style="color: var(--accent-pink);"></i></span>
+      <span class="logo-text neon-text-pink">SQUAD<span>UP</span></span>
+    </a>
+  </div>
+
+  <!-- Nav actions -->
+  <div class="navbar-actions">
+    <!-- Notification bell -->
+    <button class="icon-btn" (click)="toggleNotifs()" id="notif-btn" title="Notificaciones">
+      <span class="bell-icon"><i class='bx bxs-bell' style="font-size: 1.4rem;"></i></span>
+      @if (unread() > 0) {
+        <span class="notif-badge">{{ unread() > 9 ? '9+' : unread() }}</span>
+      }
+    </button>
+
+    <!-- User avatar / menu -->
+    <button class="avatar-btn" (click)="toggleUserMenu()" id="user-menu-btn">
+      @if (user()?.avatarUrl) {
+        <img [src]="user()!.avatarUrl!" class="avatar avatar-sm" alt="avatar">
+      } @else {
+        <div class="avatar-placeholder avatar-sm" style="font-size:0.9rem">{{ avatarInitial() }}</div>
+      }
+    </button>
+  </div>
+
+  <!-- Overlays -->
+  @if (showNotifs()) {
+    <div class="backdrop" (click)="closeAll()"></div>
+    <app-notification-panel (close)="closeAll()" class="notif-panel" />
+  }
+  @if (showUserMenu()) {
+    <div class="backdrop" (click)="closeAll()"></div>
+    <app-user-menu (close)="closeAll()" class="user-menu-panel" />
+  }
+</nav>

@@ -1,0 +1,153 @@
+<div class="app-shell">
+  <app-sidebar />
+  <div class="app-main">
+    <app-navbar />
+    <div class="page-content lobbies-page">
+
+      <!-- Page Header -->
+      <div class="page-header fade-in">
+        <div>
+          <h1 class="page-title"><span class="neon-text-pink"><i class='bx bxs-game'></i></span> Lobbies</h1>
+          <p class="page-subtitle">Explora la comunidad o gestiona tus escuadrones</p>
+        </div>
+        <button class="btn btn-primary" (click)="createLobby()" id="create-lobby-btn">
+          <i class='bx bx-plus'></i> Crear Lobby
+        </button>
+      </div>
+
+      <!-- Tabs -->
+      <div class="tabs fade-in">
+        <button class="tab-btn" [class.active]="activeTab() === 'explore'"
+                (click)="activeTab.set('explore')" id="tab-explore">
+          Explorar
+          <span class="tab-count">{{ publicLobbies().length }}</span>
+        </button>
+        <button class="tab-btn" [class.active]="activeTab() === 'joined'"
+                (click)="activeTab.set('joined')" id="tab-joined">
+          Mis Uniones
+          <span class="tab-count">{{ joinedLobbies().length }}</span>
+        </button>
+        <button class="tab-btn" [class.active]="activeTab() === 'my'"
+                (click)="activeTab.set('my')" id="tab-my">
+          Mis Creaciones
+          <span class="tab-count">{{ myLobbies().length }}</span>
+        </button>
+      </div>
+
+      <!-- Content -->
+      @if (loading()) {
+        <div class="grid-auto">
+          @for (i of [1,2,3,4,5,6]; track i) {
+            <div class="skeleton-card">
+              <div class="skeleton-img"></div>
+              <div class="skeleton-body">
+                <div class="skeleton-line title"></div>
+                <div class="skeleton-line text"></div>
+                <div class="skeleton-line tag"></div>
+              </div>
+            </div>
+          }
+        </div>
+      } @else {
+
+      <!-- Main Content Grid -->
+      <div class="content-layout stagger">
+        <div class="main-column">
+          @if (activeTab() === 'explore') {
+            <div class="explore-toolbar fade-in">
+              <div class="search-box">
+                <i class='bx bx-search'></i>
+                <input type="text" placeholder="Buscar juego o título..." 
+                       [(ngModel)]="searchQuery" 
+                       [ngModelOptions]="{standalone: true}"
+                       (ngModelChange)="searchQuery.set($event)">
+              </div>
+            </div>
+
+            @if (filteredPublicLobbies().length === 0) {
+              <div class="empty-state">
+                <div class="empty-icon"><i class='bx bx-search-alt'></i></div>
+                <p>{{ searchQuery() ? 'No se encontraron resultados' : 'No hay otros lobbies públicos disponibles' }}</p>
+              </div>
+            } @else {
+              <div class="grid-auto">
+                @for (lobby of filteredPublicLobbies(); track lobby.id) {
+                  <app-lobby-card
+                    [lobby]="lobby"
+                    [isOwner]="false"
+                    (join)="joinLobby($event)" />
+                }
+              </div>
+            }
+          }
+
+          @if (activeTab() === 'my') {
+            @if (myLobbies().length === 0) {
+              <div class="empty-state">
+                <div class="empty-icon"><i class='bx bx-ghost'></i></div>
+                <p>No has creado ningún lobby aún.</p>
+                <button class="btn btn-primary" (click)="createLobby()">Crear mi primer lobby</button>
+              </div>
+            } @else {
+              <div class="grid-auto">
+                @for (lobby of myLobbies(); track lobby.id) {
+                  <app-lobby-card
+                    [lobby]="lobby"
+                    [isOwner]="true"
+                    (edit)="editLobby($event)"
+                    (delete)="deleteLobby($event)" />
+                }
+              </div>
+            }
+          }
+
+          @if (activeTab() === 'joined') {
+            @if (joinedLobbies().length === 0) {
+              <div class="empty-state">
+                <div class="empty-icon"><i class='bx bx-user-plus'></i></div>
+                <p>No te has unido a ningún lobby todavía.</p>
+                <button class="btn btn-secondary" (click)="activeTab.set('explore')">Explorar comunidades</button>
+              </div>
+            } @else {
+              <div class="grid-auto">
+                @for (lobby of joinedLobbies(); track lobby.id) {
+                  <app-lobby-card
+                    [lobby]="lobby"
+                    [isOwner]="false"
+                    [isMember]="true" />
+                }
+              </div>
+            }
+          }
+        </div>
+
+        <!-- Sidebar Info (To make it look fuller) -->
+        <aside class="info-column hide-mobile">
+          <div class="info-card stats-card fade-in">
+            <h4><i class='bx bxs-zap'></i> Tendencias</h4>
+            <div class="stat-item">
+              <span class="stat-val">{{ stats().activeLobbies }}</span>
+              <span class="stat-label">Lobbies activos hoy</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-val">{{ stats().onlinePlayers }}</span>
+              <span class="stat-label">Jugadores online</span>
+            </div>
+          </div>
+
+          <div class="info-card help-card fade-in">
+            <h4><i class='bx bxs-help-circle'></i> ¿Necesitas Squad?</h4>
+            <p>Usa la pestaña <strong>Explorar</strong> para encontrar gente con tus mismos gustos.</p>
+            <button class="btn btn-sm btn-outline-primary w-full" (click)="showTutorial.set(true)">Ver tutoriales</button>
+          </div>
+        </aside>
+      </div>
+      }
+
+    </div>
+  </div>
+
+  @if (showTutorial()) {
+    <app-tutorial-modal (close)="showTutorial.set(false)" />
+  }
+</div>

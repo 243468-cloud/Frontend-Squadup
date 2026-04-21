@@ -1,0 +1,45 @@
+<div class="app-shell">
+  <app-sidebar />
+  <div class="app-main">
+    <app-navbar />
+    <div class="page-content saved-page">
+      <div class="page-header fade-in">
+        <h1 class="page-title"><span class="neon-text-pink"><i class='bx bxs-bookmark'></i></span> Posts Guardados</h1>
+      </div>
+
+      @if (loading()) {
+        <div class="loading-overlay"><div class="spinner"></div></div>
+      } @else if (posts().length === 0) {
+        <div class="empty-state">
+          <div class="empty-icon"><i class='bx bx-bookmark'></i></div>
+          <p>No tienes posts guardados aún</p>
+        </div>
+      } @else {
+        <div class="grid-auto stagger">
+          @for (post of posts(); track post.id) {
+            <div class="post-card card fade-in">
+              <div class="post-header">
+                <div class="avatar-placeholder avatar-sm">
+                  {{ post.authorUsername?.charAt(0)?.toUpperCase() }}
+                </div>
+                <div>
+                  <p class="post-author">&#64;{{ post.authorUsername }}</p>
+                  <p class="post-time">{{ timeAgo(post.createdAt) }}</p>
+                </div>
+                <button class="btn btn-danger btn-sm ml-auto"
+                        (click)="unsave(post.id)" [id]="'unsave-' + post.id">
+                  <i class='bx bxs-trash'></i> Quitar
+                </button>
+              </div>
+              @if (post.title) { <h4 class="post-title">{{ post.title }}</h4> }
+              <p class="post-content">{{ post.content }}</p>
+              @if (post.imageUrl) {
+                <img [src]="post.imageUrl" class="post-img" alt="post image">
+              }
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </div>
+</div>

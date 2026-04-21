@@ -1,0 +1,66 @@
+<div class="lobby-card fade-in">
+  <!-- Image Header -->
+  <div class="lobby-image">
+    @if (lobby.imageUrl) {
+      <img [src]="lobby.imageUrl" alt="lobby" class="lobby-img">
+    } @else {
+      <div class="lobby-img-placeholder"><i class='bx bx-joystick'></i></div>
+    }
+    <div class="lobby-meta-overlay">
+      <div class="lobby-badges">
+        <span class="badge" [ngClass]="typeClass(lobby.lobbyType)">{{ typeLabel(lobby.lobbyType) }}</span>
+      </div>
+      <span class="privacy-icon" [title]="lobby.privacy">{{ privacyIcon(lobby.privacy) }}</span>
+    </div>
+  </div>
+
+  <!-- Body Content -->
+  <div class="card-body">
+    @if (lobby.gameName) {
+      <span class="lobby-game">{{ lobby.gameName }}</span>
+    }
+    <h3 class="lobby-name">{{ lobby.name }}</h3>
+    
+    @if (lobby.description) {
+      <p class="lobby-desc">{{ lobby.description }}</p>
+    }
+
+    <!-- Tags -->
+    @if (lobby.tags?.length) {
+      <div class="lobby-tags">
+        @for (tag of lobby.tags; track tag) {
+          <span class="tag">#{{ tag }}</span>
+        }
+      </div>
+    }
+
+    <!-- Member bar -->
+    <div class="member-bar-wrap">
+      <div class="member-bar-info">
+        <span><i class='bx bxs-user-detail'></i> {{ lobby.memberCount }} / {{ lobby.maxMembers }}</span>
+        <span class="fill-pct" [style.color]="fillPercent() > 80 ? '#f87171' : '#4ade80'">{{ fillPercent() }}%</span>
+      </div>
+      <div class="member-bar-bg">
+        <div class="member-bar-fill" [style.width.%]="fillPercent()"
+             [style.background]="fillPercent() > 80 ? '#ef4444' : 'var(--gradient-primary)'"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer Actions -->
+  <div class="card-footer">
+    <span class="owner-label">por &#64;{{ lobby.ownerUsername }}</span>
+    <div class="card-actions">
+      @if (isOwner || isMember) {
+        <button class="btn btn-sm btn-primary" [routerLink]="['/lobbies', lobby.id]"><i class='bx bx-log-in'></i> Entrar</button>
+      }
+
+      @if (isOwner) {
+        <button class="btn btn-sm btn-secondary" (click)="edit.emit(lobby.id)" [id]="'edit-lobby-' + lobby.id"><i class='bx bxs-edit'></i></button>
+        <button class="btn btn-sm btn-danger"    (click)="delete.emit(lobby.id)" [id]="'del-lobby-' + lobby.id"><i class='bx bxs-trash'></i></button>
+      } @else if (!isMember) {
+        <button class="btn btn-sm btn-primary" (click)="join.emit(lobby.id)" [id]="'join-lobby-' + lobby.id">Unirse</button>
+      }
+    </div>
+  </div>
+</div>

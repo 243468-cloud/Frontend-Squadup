@@ -1,0 +1,150 @@
+<div class="app-shell">
+  <app-sidebar />
+  <div class="app-main">
+    <app-navbar />
+    <div class="page-content profile-page">
+
+      @if (loading()) {
+        <div class="loading-overlay"><div class="spinner"></div><p>Cargando perfil...</p></div>
+      } @else if (profile()) {
+
+        <div class="profile-grid fade-in">
+
+          <!-- LEFT: Avatar + basic info -->
+          <aside class="profile-card card">
+            <div class="avatar-section">
+              @if (profile()!.avatarUrl) {
+                <img [src]="profile()!.avatarUrl!" class="avatar avatar-xl" alt="avatar">
+              } @else {
+                <div class="avatar-placeholder avatar-xl" style="font-size:2.5rem">{{ initial() }}</div>
+              }
+              <div class="profile-identity">
+                <h2 class="neon-text-pink">{{ profile()!.username }}</h2>
+                <p class="profile-fullname">{{ profile()!.fullName }}</p>
+                <p class="profile-email">{{ profile()!.email }}</p>
+              </div>
+            </div>
+
+            <div class="profile-stats">
+              <div class="stat">
+                <p class="stat-value neon-text-purple">{{ profile()!.games.length }}</p>
+                <p class="stat-label">Juegos</p>
+              </div>
+              <div class="stat">
+                <span class="badge badge-green">{{ profile()!.status || 'ACTIVE' }}</span>
+                <p class="stat-label">Estado</p>
+              </div>
+            </div>
+          </aside>
+
+          <!-- RIGHT: Edit forms -->
+          <div class="profile-forms">
+
+            <!-- Edit basic info -->
+            <div class="card">
+              <h3 class="form-section-title"><i class='bx bxs-edit'></i> Editar Perfil</h3>
+              <form [formGroup]="form" (ngSubmit)="saveProfile()" class="edit-form">
+                <div class="form-group">
+                  <label for="prof-name">NOMBRE COMPLETO</label>
+                  <input id="prof-name" type="text" class="form-control" formControlName="fullName"
+                         placeholder="Tu nombre completo">
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="prof-nick">APODO (NICKNAME)</label>
+                    <input id="prof-nick" type="text" class="form-control" formControlName="username"
+                           placeholder="Tu apodo en la plataforma">
+                  </div>
+                  <div class="form-group">
+                    <label for="prof-email">CORREO ELECTRÓNICO</label>
+                    <input id="prof-email" type="email" class="form-control" formControlName="email"
+                           placeholder="tu@correo.com">
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label>FOTO DE PERFIL</label>
+                  <div class="avatar-upload-wrapper">
+                    <div class="current-avatar-preview">
+                      @if (avatarBase64()) {
+                        <img [src]="avatarBase64()" alt="new-avatar">
+                      } @else if (form.get('avatarUrl')!.value) {
+                        <img [src]="form.get('avatarUrl')!.value!" alt="current-avatar">
+                      } @else {
+                        <div class="avatar-placeholder">{{ initial() }}</div>
+                      }
+                    </div>
+                    <label class="btn btn-secondary btn-sm file-upload-label">
+                      <i class='bx bx-upload'></i> Seleccionar Imagen
+                      <input type="file" (change)="onImageSelected($event)" accept="image/*" hidden>
+                    </label>
+                  </div>
+                </div>
+                <button type="submit" class="btn btn-primary" id="save-profile-btn" [disabled]="saving()">
+                  @if (saving()) { <i class='bx bx-loader-alt bx-spin'></i> } <i class='bx bxs-save'></i> Guardar Cambios
+                </button>
+              </form>
+            </div>
+
+            <!-- Games -->
+            <div class="card">
+              <h3 class="form-section-title"><i class='bx bxs-game'></i> Mis Juegos</h3>
+
+              @if (profile()!.games.length > 0) {
+                <ul class="games-list">
+                  @for (g of profile()!.games; track g.id) {
+                    <li class="game-item">
+                      @if (g.gameCover) {
+                        <img [src]="g.gameCover" class="game-cover" alt="cover">
+                      } @else {
+                        <div class="game-cover-placeholder"><i class='bx bx-joystick'></i></div>
+                      }
+                      <div class="game-info">
+                        <p class="game-name">{{ g.gameName }}</p>
+                        @if (g.rank)     { <span class="badge badge-purple">{{ g.rank }}</span> }
+                        @if (g.username) { <span class="game-nick">&#64;{{ g.username }}</span> }
+                      </div>
+                      <button class="btn btn-danger btn-sm"
+                              (click)="removeGame(g.id)"
+                              [id]="'remove-game-' + g.id"><i class='bx bx-x'></i></button>
+                    </li>
+                  }
+                </ul>
+              } @else {
+                <p class="no-games">No has agregado juegos aún</p>
+              }
+
+              <!-- Add game form -->
+              <div class="add-game-form">
+                <h4>Agregar juego</h4>
+                <form [formGroup]="gameForm" (ngSubmit)="addGame()" class="game-form-grid">
+                  <div class="form-group">
+                    <select id="add-game-select" class="form-control" formControlName="gameId">
+                      <option [ngValue]="null">— Selecciona un juego —</option>
+                      @for (g of games(); track g.id) {
+                        <option [ngValue]="g.id">{{ g.name }}</option>
+                      }
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <input type="text" class="form-control" formControlName="rank"
+                           id="game-rank" placeholder="Rank (Ej: Diamante)">
+                  </div>
+                  <div class="form-group">
+                    <input type="text" class="form-control" formControlName="username"
+                           id="game-nick" placeholder="Nick en el juego">
+                  </div>
+                  <button type="submit" class="btn btn-primary" id="add-game-btn"
+                          [disabled]="gameForm.invalid"><i class='bx bx-plus'></i> Agregar</button>
+                </form>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      }
+
+    </div>
+  </div>
+</div>

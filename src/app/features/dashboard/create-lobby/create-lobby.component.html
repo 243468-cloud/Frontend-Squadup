@@ -1,0 +1,138 @@
+<div class="app-shell">
+  <app-sidebar />
+  <div class="app-main">
+    <app-navbar />
+    <div class="page-content create-lobby-page">
+
+      <div class="form-page-header fade-in">
+        <button class="btn btn-secondary btn-sm" (click)="cancel()" id="back-btn"><i class='bx bx-left-arrow-alt'></i> Volver</button>
+        <h1 class="page-title">
+          @if (isEdit()) {
+            <i class='bx bxs-edit'></i> Editar Lobby
+          } @else {
+            <i class='bx bx-plus'></i> Crear Lobby
+          }
+        </h1>
+      </div>
+
+      <div class="form-card card fade-in">
+        <form [formGroup]="form" (ngSubmit)="onSubmit()" class="lobby-form">
+
+          <!-- Name -->
+          <div class="form-group">
+            <label for="lobby-name">NOMBRE DEL LOBBY *</label>
+            <input id="lobby-name" type="text" class="form-control"
+                   [class.error]="form.get('name')!.invalid && form.get('name')!.touched"
+                   formControlName="name" placeholder="Ej. Squad Valorant Diamante">
+            @if (form.get('name')!.invalid && form.get('name')!.touched) {
+              <p class="form-error">El nombre es obligatorio (máx 100 chars)</p>
+            }
+          </div>
+
+          <!-- Description -->
+          <div class="form-group">
+            <label for="lobby-desc">DESCRIPCIÓN</label>
+            <textarea id="lobby-desc" class="form-control" formControlName="description"
+                      placeholder="Describe tu lobby, requisitos, horarios..." rows="3"></textarea>
+          </div>
+
+          <!-- Type / Privacy / Members grid -->
+          <div class="grid-3">
+            <div class="form-group">
+              <label for="lobby-type">TIPO</label>
+              <select id="lobby-type" class="form-control" formControlName="lobbyType">
+                @for (t of lobbyTypes; track t.value) {
+                  <option [value]="t.value">{{ t.label }}</option>
+                }
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="lobby-privacy">PRIVACIDAD</label>
+              <select id="lobby-privacy" class="form-control" formControlName="privacy">
+                @for (p of privacyOpts; track p.value) {
+                  <option [value]="p.value">{{ p.label }}</option>
+                }
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="lobby-max">MAX. MIEMBROS</label>
+              <input id="lobby-max" type="number" class="form-control"
+                     formControlName="maxMembers" min="2" max="500">
+            </div>
+          </div>
+
+          <!-- Game selector -->
+          <div class="form-group">
+            <label for="lobby-game">JUEGO</label>
+            <select id="lobby-game" class="form-control" formControlName="gameId">
+              <option [ngValue]="null">— Sin juego específico —</option>
+              @for (g of games(); track g.id) {
+                <option [ngValue]="g.id">{{ g.name }}</option>
+              }
+            </select>
+          </div>
+
+          <!-- Tags -->
+          <div class="form-group">
+            <label>TAGS</label>
+            <div class="tag-input-wrap">
+              <input type="text" class="form-control" id="tag-input"
+                     [ngModel]="tagInput()" (ngModelChange)="tagInput.set($event)"
+                     [ngModelOptions]="{standalone: true}"
+                     (keydown)="onTagKeydown($event)"
+                     placeholder="Escribe un tag y presiona Enter">
+              <button type="button" class="btn btn-secondary btn-sm" (click)="addTag()" id="add-tag-btn">+</button>
+            </div>
+            @if (tags().length > 0) {
+              <div class="tags-preview">
+                @for (tag of tags(); track tag) {
+                  <span class="tag">
+                    #{{ tag }}
+                    <button type="button" class="tag-remove" (click)="removeTag(tag)"><i class='bx bx-x'></i></button>
+                  </span>
+                }
+              </div>
+            }
+          </div>
+
+          <!-- Image Upload -->
+          <div class="form-group">
+            <label>IMAGEN DEL LOBBY</label>
+            <div class="lobby-image-upload">
+              @if (lobbyImage()) {
+                <div class="lobby-image-preview">
+                  <img [src]="lobbyImage()" alt="preview">
+                  <button type="button" class="remove-img" (click)="lobbyImage.set(null)"><i class='bx bx-trash'></i></button>
+                </div>
+              } @else {
+                <label class="upload-dropzone">
+                  <i class='bx bx-cloud-upload'></i>
+                  <span>Subir imagen desde la PC</span>
+                  <input type="file" (change)="onImageSelected($event)" accept="image/*" hidden>
+                </label>
+              }
+            </div>
+          </div>
+
+          <!-- Actions -->
+          <div class="form-actions">
+            <button type="button" class="btn btn-secondary" (click)="cancel()" id="cancel-btn">Cancelar</button>
+            <button type="submit" class="btn btn-primary" id="save-lobby-btn" [disabled]="loading()">
+                @if (loading()) {
+                  <i class='bx bx-loader-alt bx-spin'></i> Guardando...
+                } @else if (isEdit()) {
+                  <i class='bx bxs-save'></i> Actualizar
+                } @else {
+                  <i class='bx bxs-rocket'></i> Crear Lobby
+                }
+            </button>
+          </div>
+
+        </form>
+      </div>
+
+    </div>
+  </div>
+</div>

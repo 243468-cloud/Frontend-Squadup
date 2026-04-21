@@ -1,0 +1,204 @@
+<div class="app-shell">
+  <app-sidebar />
+  <div class="app-main">
+    <app-navbar />
+    <div class="page-content home-layout">
+
+      <!-- LEFT: Feed / Posts -->
+      <section class="feed-section">
+        <div class="section-header">
+          <h2 class="section-title"><span class="neon-text-pink"><i class='bx bxs-news'></i></span> Mi Feed</h2>
+        </div>
+
+        <!-- Create Spot Card -->
+        <div class="create-post-card card glassmorphism fade-in">
+          <div class="create-post-header" style="position: relative;">
+            <div class="avatar-placeholder avatar-sm">
+              {{ auth.currentUser()?.username?.charAt(0)?.toUpperCase() }}
+            </div>
+            <textarea #postTextarea
+                     class="form-control post-textarea" 
+                     placeholder="¿Qué tienes en mente, gamer?"
+                     [ngModel]="postContent()"
+                     (input)="onInput($event)"
+                     (keydown)="onKeyDown($event)"
+                     rows="2"></textarea>
+            
+            <!-- Mentions Dropdown -->
+            @if (showMentions()) {
+              <div class="mention-dropdown post-dropdown glass-panel">
+                @for (member of filteredMembers(); track member.id; let i = $index) {
+                  <div class="mention-item" [class.active]="i === mentionIndex()" (click)="insertMention(member.username)">
+                     <img [src]="member.avatarUrl || 'https://ui-avatars.com/api/?name=' + member.username" class="mention-avatar"/>
+                     <span>{{ member.username }}</span>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+          
+          @if (postImage()) {
+            <div class="post-preview-container">
+              <img [src]="postImage()" class="post-preview-img" alt="preview">
+              <button class="remove-preview" (click)="postImage.set(null)"><i class='bx bx-x'></i></button>
+            </div>
+          }
+
+          <div class="create-post-actions">
+            <div class="action-left">
+              <label class="icon-btn-file" title="Subir imagen">
+                <i class='bx bxs-image-add'></i>
+                <input type="file" (change)="onImageSelected($event)" accept="image/*" hidden>
+              </label>
+              
+              <div class="lobby-select-wrapper">
+                <i class='bx bxs-group'></i>
+                <select class="lobby-selector" [ngModel]="activeLobbyId()" (ngModelChange)="onLobbyChange($event)">
+                  <option [ngValue]="null" disabled>Seleccionar Lobby...</option>
+                  @for (lb of myLobbies(); track lb.id) {
+                    <option [ngValue]="lb.id">{{ lb.name }}</option>
+                  }
+                </select>
+              </div>
+            </div>
+
+            <button class="btn btn-primary btn-sm" (click)="createSpot()" 
+                    [disabled]="creatingPost() || !postContent().trim() || !activeLobbyId()">
+              @if (creatingPost()) { <i class='bx bx-loader-alt bx-spin'></i> }
+              @else { <i class='bx bxs-zap'></i> Publicar }
+            </button>
+          </div>
+        </div>
+
+        @if (loadingPosts()) {
+          <div class="loading-overlay"><div class="spinner"></div></div>
+        } @else if (posts().length === 0) {
+          <div class="empty-state">
+            <div class="empty-icon"><i class='bx bx-message-alt-x'></i></div>
+            <p>No tienes publicaciones aún.<br>¡Únete a un lobby para comenzar!</p>
+          </div>
+        } @else {
+          <div class="posts-list stagger">
+            @for (post of posts(); track post.id) {
+              <div class="post-card card fade-in">
+                <div class="post-header">
+                  <div class="avatar-placeholder avatar-sm">
+                    {{ post.authorUsername?.charAt(0)?.toUpperCase() }}
+                  </div>
+                  <div>
+                    <p class="post-author">&#64;{{ post.authorUsername }}</p>
+                    <p class="post-time">{{ timeAgo(post.createdAt) }}</p>
+                  </div>
+                  <div class="post-actions">
+                    <button class="icon-action" (click)="toggleSave(post.id)" title="Guardar" [id]="'save-post-' + post.id"><i class='bx bxs-bookmark'></i></button>
+                    <button class="icon-action danger" (click)="deletePost(post.id)" title="Eliminar" [id]="'del-post-' + post.id"><i class='bx bxs-trash'></i></button>
+                  </div>
+                </div>
+                @if (post.title) { <h4 class="post-title">{{ post.title }}</h4> }
+                <p class="post-content">{{ post.content }}</p>
+                @if (post.imageUrl) {
+                  <img [src]="post.imageUrl" class="post-image" alt="post image">
+                }
+              </div>
+            }
+          </div>
+        }
+      </section>
+
+      <!-- RIGHT: Chat panel -->
+      <aside class="chat-section">
+        <div class="chat-header">
+          <h3 class="neon-text-purple"><i class='bx bxs-message-dots'></i> Chat de Lobby</h3>
+          @if (!activeLobbyId()) {
+            <p class="chat-hint">Entra a un lobby para chatear</p>
+          } @else {
+            <span class="badge badge-pink">Lobby #{{ activeLobbyId() }}</span>
+          }
+        </div>
+
+        <div class="chat-messages">
+          @if (messages().length === 0) {
+            <div class="empty-state">
+              <div class="empty-icon"><i class='bx bx-message-square-dots'></i></div>
+              <p>Sin mensajes aún</p>
+            </div>
+          } @else {
+            @for (msg of messages(); track msg.id) {
+              <div class="chat-msg" [class.mine]="msg.username === auth.currentUser()?.username">
+                <div class="msg-bubble">
+                  <span class="msg-user neon-text-purple">&#64;{{ msg.username }}</span>
+                  <p class="msg-text">{{ msg.content }}</p>
+                  <span class="msg-time">{{ timeAgo(msg.sentAt) }}</span>
+                </div>
+              </div>
+            }
+          }
+        </div>
+
+        <div class="chat-input-wrap" [class.disabled]="!activeLobbyId()">
+          <input type="text" class="form-control chat-input"
+                 [(ngModel)]="newMessage"
+                 (keyup.enter)="sendMessage()"
+                 placeholder="{{ activeLobbyId() ? 'Escribe un mensaje...' : 'Sin lobby activo' }}"
+                 [disabled]="!activeLobbyId()"
+                 id="chat-input">
+          <button class="btn btn-primary chat-send"
+                  (click)="sendMessage()"
+                  [disabled]="!activeLobbyId() || !newMessage()"
+                  id="chat-send-btn">
+            <i class='bx bxs-send'></i>
+          </button>
+        </div>
+
+        <!-- Improved Lobby Selector for Chat -->
+        <div class="lobby-quick glassmorphism">
+          <p class="quick-label">Cambiar Chat de Lobby:</p>
+          <div class="quick-inputs">
+            <select class="form-control" #lobbySelectBox (change)="enterLobbyChat(+lobbySelectBox.value)">
+              <option value="" disabled selected>— Tus Lobbies —</option>
+              @for (lb of myLobbies(); track lb.id) {
+                <option [value]="lb.id" [selected]="lb.id === activeLobbyId()">{{ lb.name }}</option>
+              }
+            </select>
+          </div>
+        </div>
+
+        <!-- NEW: Active Squadees Widget -->
+        <div class="widget-panel glassmorphism mt-24">
+          <h4 class="widget-title"><i class='bx bxs-user-voice'></i> Squad en línea</h4>
+          <div class="active-list">
+            @for (f of friendSvc.friends(); track f.id) {
+              <div class="active-item">
+                <div class="status-avatar">
+                  <span class="status-dot" [class.offline]="!f.isOnline"></span>
+                  <div class="avatar-placeholder avatar-xs">
+                    {{ f.username.charAt(0).toUpperCase() }}
+                  </div>
+                </div>
+                <span class="active-name">{{ f.username }}</span>
+              </div>
+            } @empty {
+               <p class="chat-hint" style="font-size: 0.8rem; margin: 10px 0;">No tienes amigos agregados</p>
+            }
+          </div>
+        </div>
+
+        <!-- NEW: Trending Games Widget -->
+        <div class="widget-panel glassmorphism mt-24">
+          <h4 class="widget-title"><i class='bx bxs-hot'></i> Tendencia</h4>
+          <div class="trending-list">
+            <div class="trending-game">
+              <span class="trend-rank">#1</span>
+              <span class="trend-name">Valorant</span>
+            </div>
+            <div class="trending-game">
+              <span class="trend-rank">#2</span>
+              <span class="trend-name">Elden Ring</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+    </div>
+  </div>
+</div>

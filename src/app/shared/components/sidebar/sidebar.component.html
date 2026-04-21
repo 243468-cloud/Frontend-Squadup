@@ -1,0 +1,40 @@
+<aside class="sidebar" [class.collapsed]="sidebar.isCollapsed()">
+  <!-- Brand -->
+  <div class="sidebar-brand">
+    <div class="brand-logo-wrap">
+      <i class='bx bxs-zap brand-icon-bolt'></i>
+    </div>
+    <span class="brand-name" *ngIf="!sidebar.isCollapsed()">SQUADUP</span>
+  </div>
+
+  <!-- Navigation -->
+  <nav class="sidebar-nav">
+    @for (item of navItems; track item.route) {
+      <a [routerLink]="item.route"
+         routerLinkActive="active"
+         class="nav-item"
+         [title]="sidebar.isCollapsed() ? item.label : ''">
+        <span class="nav-icon" [innerHTML]="item.icon"></span>
+        <span class="nav-label" *ngIf="!sidebar.isCollapsed()">{{ item.label }}</span>
+      </a>
+    }
+  </nav>
+
+  <!-- User section -->
+  <div class="sidebar-footer">
+    <div class="user-main" *ngIf="!sidebar.isCollapsed()">
+       <div class="user-avatar-circle">
+         {{ auth.currentUser()?.username?.charAt(0)?.toUpperCase() }}
+       </div>
+       <div class="user-details">
+          <span class="user-name">{{ auth.currentUser()?.username }}</span>
+          <span class="user-status-text"><span class="dot"></span> Online</span>
+       </div>
+    </div>
+    
+    <!-- Logout separate like the image -->
+    <button class="logout-btn-minimal" (click)="logout()" title="Cerrar sesión">
+      <i class='bx bx-power-off'></i>
+    </button>
+  </div>
+</aside>

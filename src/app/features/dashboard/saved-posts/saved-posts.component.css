@@ -1,0 +1,11 @@
+.saved-page { margin-top: var(--navbar-height); }
+.page-header { margin-bottom: 28px; }
+.page-title { font-size: 2rem; font-family: var(--font-title); }
+.post-card { display: flex; flex-direction: column; gap: 12px; padding: 20px; }
+.post-header { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.post-author { font-weight: 700; font-size: 0.9rem; color: var(--text-primary); }
+.post-time   { font-size: 0.75rem; color: var(--text-muted); }
+.post-title  { font-family: var(--font-title); font-size: 1.05rem; }
+.post-content{ font-size: 0.88rem; color: var(--text-secondary); line-height: 1.6; }
+.post-img { width: 100%; border-radius: var(--radius-md); object-fit: cover; max-height: 260px; }
+.ml-auto { margin-left: auto; }
